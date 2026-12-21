@@ -7,11 +7,11 @@ The bookings API lets you list, retrieve, create, update, trash and delete booki
 | `GET` | `/wp-json/wc-bookings/v2/bookings` | List bookings. |
 | `POST` | `/wp-json/wc-bookings/v2/bookings` | Create a booking. |
 | `GET` | `/wp-json/wc-bookings/v2/bookings/<id>` | Retrieve a booking. |
-| `PUT`, `PATCH` | `/wp-json/wc-bookings/v2/bookings/<id>` | Update a booking. |
+| `POST`, `PUT`, `PATCH` | `/wp-json/wc-bookings/v2/bookings/<id>` | Update a booking. |
 | `DELETE` | `/wp-json/wc-bookings/v2/bookings/<id>` | Trash or permanently delete a booking. |
 | `POST`, `PUT`, `PATCH` | `/wp-json/wc-bookings/v2/bookings/batch` | Batch create, update and delete bookings. |
 
-Access follows WooCommerce's booking post type capabilities, as in v1: reads need the capability to read private bookings, creates need the capability to publish bookings, and updates and deletes are checked against the specific booking. Linking a booking to an order also needs permission to edit that order.
+Access follows WooCommerce's booking post type capabilities, as in v1: reads need `read_private_wc_bookings`, creates need `publish_wc_bookings`, and updates and deletes are checked against the specific booking (`edit_wc_booking`, `delete_wc_booking`). Batch requests need `edit_others_wc_bookings`. Linking a booking to an order also needs permission to edit that order.
 
 ## Booking properties ##
 
@@ -91,7 +91,7 @@ Access follows WooCommerce's booking post type capabilities, as in v1: reads nee
 * Products without person types: send `{ "total": <int> }`.
 * Products with person types: send `{ "types": [ { "id": <int>, "count": <int> } ] }`. An optional `total` must equal the sum of the counts.
 * Sending `persons` back exactly as read is always accepted, even if the product's person types or limits have changed since.
-* `null`, or leaving `persons` out, keeps the stored persons.
+* `null`, or leaving `persons` out, keeps the stored persons. When `product_id` changes, the stored persons must also be valid for the new product, otherwise send `persons` for it.
 * Products without persons accept only the stored persons unchanged, or all-zero counts such as `{ "total": 0, "types": [] }` to clear them. Moving a booking to a product without persons clears its persons.
 * Counts must be non-negative integers and are checked against the product's minimum and maximum persons, both overall and per type. The limits also apply when you send an explicit `cost`.
 
@@ -134,7 +134,7 @@ Each booking includes HAL `_links`:
 
 | Relation | Target |
 |----------|--------|
-| `self` | `/wc-bookings/v2/bookings/<id>`. For a trashed booking, it carries `targetHints.allow` of `GET` and `DELETE`, since updates return `410`. |
+| `self` | `/wc-bookings/v2/bookings/<id>`, with `targetHints.allow` listing the allowed methods. For a trashed booking, that is only `GET` and `DELETE`, since updates return `410`. |
 | `collection` | `/wc-bookings/v2/bookings`. |
 | `wc-bookings:product` | `/wc/v3/products/<product_id>`, when the booking has a product. |
 | `wc-bookings:order` | `/wc/v3/orders/<order_id>`, when the booking has an order. |
@@ -156,9 +156,9 @@ This API creates a booking. The request is checked like a storefront booking: th
 </div>
 
 * `start`, `end` and `product_id` are required.
-* `resource_id` is required when the product's customers choose a resource, and must be one of the product's published resources. Products with automatic assignment do not accept it: the first resource with availability is assigned.
+* `resource_id` is required when the product's customers choose a resource, and must be one of the product's published resources. Products with automatic assignment do not accept it: the first resource with availability is assigned. Products without resources do not accept it either.
 * Without `cost`, the booking is priced by the product's cost rules, the same value [Quotes](#quotes) returns. With `cost`, that value is stored as given, and capacity is still checked.
-* Without `order_id` and `order_item_id`, a new order with a line item for the booking is created, using the customer's addresses when `customer_id` matches a customer. Sending `order_id` and `order_item_id` links the booking to an existing order line instead.
+* Without `order_id` and `order_item_id`, a new order with a line item for the booking is created, using the customer's addresses when `customer_id` matches a customer. Sending `order_id` and `order_item_id` links the booking to an existing order line instead. Sending only `order_id` adds a new line item for the booking to that order.
 * `status` defaults to `unpaid`. `trash` cannot be written.
 * `start` must not be in the past. For day and month products, today is allowed.
 * The response is `201 Created` with the booking.
@@ -226,7 +226,12 @@ curl -X POST https://example.com/wp-json/wc-bookings/v2/bookings \
   "attendance_status": "unattended",
   "_links": {
     "self": [
-      { "href": "https://example.com/wp-json/wc-bookings/v2/bookings/701" }
+      {
+        "href": "https://example.com/wp-json/wc-bookings/v2/bookings/701",
+        "targetHints": {
+          "allow": ["GET", "POST", "PUT", "PATCH", "DELETE"]
+        }
+      }
     ],
     "collection": [
       { "href": "https://example.com/wp-json/wc-bookings/v2/bookings" }
@@ -302,7 +307,12 @@ curl "https://example.com/wp-json/wc-bookings/v2/bookings/701?context=embed" \
   },
   "_links": {
     "self": [
-      { "href": "https://example.com/wp-json/wc-bookings/v2/bookings/701" }
+      {
+        "href": "https://example.com/wp-json/wc-bookings/v2/bookings/701",
+        "targetHints": {
+          "allow": ["GET", "POST", "PUT", "PATCH", "DELETE"]
+        }
+      }
     ],
     "collection": [
       { "href": "https://example.com/wp-json/wc-bookings/v2/bookings" }
@@ -324,7 +334,7 @@ The default `view` context returns every field, as in the create response above.
 
 ## List all bookings ##
 
-This API lists bookings. By default it returns bookings in every status except `trash`.
+This API lists bookings. By default it returns bookings in every status except `trash` and `in-cart`. Use `booking_status=in-cart` to list in-cart bookings. Trashed bookings cannot be listed: retrieve them by ID.
 
 ### HTTP request ###
 
@@ -377,6 +387,8 @@ The response is an array of bookings, as in [Retrieve a booking](#retrieve-a-boo
 | `cost_operator` | string | How to compare `cost`. Options: `is`, `isNot`, `lessThan`, `greaterThan`, `lessThanOrEqual`, `greaterThanOrEqual`, `between`. Default is `is`. |
 | `attendance_status` | string | Limit by attendance status. Options: `attended`, `unattended`. |
 
+Send several values of an array parameter as repeated brackets, for example `product[]=655&product[]=660`.
+
 `start_date`, `start_date_before` and `start_date_after` return `400 rest_invalid_date` for a date-time the store clock cannot place, such as `2027-02-30T10:00:00` or a skipped DST time without an offset.
 
 ## Update a booking ##
@@ -398,8 +410,9 @@ This API updates a booking. Send only the fields you want to change.
 * **`all_day` is derived.** It is set from the product's duration unit whenever the range or product changes: minute and hour products book times, day and month products book whole days.
 * A resource or persons value sent back unchanged is kept, even if the product no longer lists that resource or person type.
 * `status` cannot be set to `trash`: use `DELETE`.
-* Changing `order_id` without `order_item_id` unlinks the previous order line.
+* Changing `order_id` without `order_item_id` sets `order_item_id` to `0`. The previous line item stays on its order.
 * Trashed bookings cannot be updated: the response is `410 woocommerce_bookings_rest_booking_trashed`.
+* Updating a booking that does not exist returns `400 woocommerce_rest_wc_booking_invalid_id`.
 
 > Example of moving a booking one hour later:
 
@@ -415,19 +428,18 @@ curl -X PUT https://example.com/wp-json/wc-bookings/v2/bookings/701 \
 
 The response is the updated booking, as in [Create a booking](#create-a-booking), with `cost` unchanged.
 
-> Example of a move that is not available:
+> Example of a move into a time that is fully booked:
 
 ```json
 {
   "code": "woocommerce_bookings_rest_unavailable",
-  "message": "Requested time is not available.",
+  "message": "There are a maximum of 0 places remaining",
   "data": {
     "status": 409,
     "details": {
       "start": "2027-01-15T11:00:00-05:00",
       "end": "2027-01-15T12:00:00-05:00",
-      "resource_id": 656,
-      "available": 0
+      "resource_id": 656
     }
   }
 }

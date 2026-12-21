@@ -30,7 +30,7 @@ Each route checks the capabilities of the authenticated user. The required capab
 
 | Route | Access |
 |-------|--------|
-| `/bookings` | WooCommerce booking capabilities, the same checks as v1 bookings. |
+| `/bookings` | WooCommerce booking post type capabilities, the same checks as v1 bookings. See [Bookings](#bookings). |
 | `/quotes` | `manage_woocommerce` and permission to create bookings. |
 
 ## Request/Response format ##
@@ -63,10 +63,13 @@ Errors return an HTTP status code and a JSON body with `code`, `message` and `da
 | `400 Bad Request` | `woocommerce_bookings_rest_invalid_booking` | The booking request is invalid: missing or malformed `start`/`end`, end before start, a start in the past, a start day or time the product does not allow, or a range that does not match the product's duration rules. |
 | `400 Bad Request` | `woocommerce_bookings_rest_invalid_product_id`, `woocommerce_bookings_rest_invalid_resource_id`, `woocommerce_bookings_rest_invalid_order_id`, `woocommerce_bookings_rest_invalid_order_item_id`, `woocommerce_bookings_rest_invalid_status` | A referenced object or value is invalid for this booking. |
 | `400 Bad Request` | `woocommerce_bookings_rest_persons_*` | The `persons` value is invalid. See [Persons](#persons). |
-| `401 Unauthorized` / `403 Forbidden` | `rest_forbidden`, `woocommerce_rest_cannot_view`, `woocommerce_rest_cannot_create`, `woocommerce_rest_cannot_edit`, ... | Not authenticated, or missing the required capability. |
-| `404 Not Found` | `rest_no_route`, `woocommerce_rest_wc_booking_invalid_id` | The route or resource does not exist. |
+| `400 Bad Request` | `woocommerce_rest_wc_booking_exists` | A create request included an `id`. |
+| `400 Bad Request` | `woocommerce_rest_wc_booking_invalid_id` | An update targets a booking that does not exist. |
+| `401 Unauthorized` / `403 Forbidden` | `woocommerce_rest_cannot_view`, `woocommerce_rest_cannot_create`, `woocommerce_rest_cannot_edit`, `woocommerce_rest_cannot_delete`, `woocommerce_rest_cannot_batch`, `woocommerce_bookings_rest_cannot_edit_order` | Not authenticated, or missing the required capability. |
+| `404 Not Found` | `rest_no_route`, `woocommerce_rest_wc_booking_invalid_id` | The route does not exist, or the booking to retrieve or delete does not exist. |
 | `409 Conflict` | `woocommerce_bookings_rest_unavailable` | The request is valid but the time, resource or capacity is not available. |
 | `410 Gone` | `woocommerce_bookings_rest_booking_trashed`, `woocommerce_rest_already_trashed` | The booking is in the trash: it cannot be updated, or trashed again. |
+| `413 Request Entity Too Large` | `woocommerce_rest_request_entity_too_large` | A batch request has more than 100 items. |
 | `503 Service Unavailable` | `woocommerce_bookings_rest_busy` | Another booking for the same product is being saved. Retry after the number of seconds in the `Retry-After` header. |
 
 > Validation error example:
@@ -99,7 +102,7 @@ Errors return an HTTP status code and a JSON body with `code`, `message` and `da
 }
 ```
 
-A `409 woocommerce_bookings_rest_unavailable` error always includes `data.details` with the requested `start`, `end` and `resource_id`. `details.available` is included only when the number of free places is known, for example `0` when the time is closed or outside the booking window. Capacity failures omit it.
+A `409 woocommerce_bookings_rest_unavailable` error always includes `data.details` with the requested `start`, `end` and `resource_id`. `details.available` is included only when the number of free places is known, for example `0` when the time is closed or outside the booking window. Capacity failures omit it. The `message` depends on the reason, so check the `code` rather than the message.
 
 A `503 woocommerce_bookings_rest_busy` response includes a `Retry-After: 1` header. Retry the same request: a different time is not needed.
 
@@ -115,17 +118,17 @@ Booking reads accept a `context` parameter:
 | Context | Description |
 |---------|-------------|
 | `view`  | Default. All fields, with the values WooCommerce and extensions may filter for display. |
-| `edit`  | All fields, with the raw stored values. Delete responses use this context. |
+| `edit`  | All fields, with the raw stored values. Create, update and delete responses use this context. |
 | `embed` | A reduced set of fields: `id`, `start`, `end`, `status`, `product_id` and `persons`. Values are read as in `view`. |
 
 Each property table lists the contexts a field appears in.
 
 ## Pagination ##
 
-Collections are paginated like the WooCommerce REST API. Use `page` (default `1`) and `per_page` (default `10`, maximum `100`). Collections that support it also accept `offset`. The `X-WP-Total` and `X-WP-TotalPages` headers return the totals, and the `Link` header contains `next`, `prev`, `first` and `last` URLs where they apply.
+Collections are paginated like the WooCommerce REST API. Use `page` (default `1`) and `per_page` (default `10`, maximum `100`). Collections that support it also accept `offset`. The `X-WP-Total` and `X-WP-TotalPages` headers return the totals, and the `Link` header contains `prev` and `next` URLs where they apply.
 
 `GET /bookings?per_page=20&page=2`
 
 ## Batch requests ##
 
-Bookings support batch requests at `POST /bookings/batch` with up to 100 items in total across `create`, `update` and `delete`. Each item gets its own result. An item that fails returns `{ "id": ..., "error": { "code", "message", "data" } }` in place of the object, and the other items still run. Batch deletes are permanent: they skip the trash.
+Bookings support batch requests at `POST /bookings/batch` with up to 100 items in total across `create`, `update` and `delete`. More items return `413 woocommerce_rest_request_entity_too_large`. Each item gets its own result. An item that fails returns `{ "id": ..., "error": { "code", "message", "data" } }` in place of the object, and the other items still run. Batch deletes are permanent: they skip the trash.

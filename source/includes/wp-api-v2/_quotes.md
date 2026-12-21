@@ -1,6 +1,6 @@
 # Quotes #
 
-The quotes API prices a booking without saving anything. It takes the same input as [Create a booking](#create-a-booking) and runs the same validation, availability check and cost calculation, so a quote returns the same cost and the same errors as a create with the same input. Nothing is reserved: a later create can still fail if the time is booked in between.
+The quotes API prices a booking without saving anything. It takes the same input as [Create a booking](#create-a-booking) and runs the same validation, availability check and cost calculation, so a quote returns the same cost and the same errors as a create with the same input. A quote does not wait for other saves, so it never returns `503 woocommerce_bookings_rest_busy`. Nothing is reserved: a later create can still fail if the time is booked in between.
 
 Requires `manage_woocommerce` and permission to create bookings.
 
