@@ -4,6 +4,8 @@ WooCommerce Bookings is fully integrated with the WordPress [REST](http://en.wik
 
 The current WP REST API integration version is `v1` which takes a first-order position in endpoints. 
 
+A `v2` namespace is also available. See the [WP REST API v2 reference](wp-api-v2.html).
+
 ## Requirements ##
 
 To use the Bookings REST API you must be using:
