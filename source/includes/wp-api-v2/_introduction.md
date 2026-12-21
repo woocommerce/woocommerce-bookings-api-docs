@@ -9,7 +9,7 @@ The WooCommerce Bookings WP REST API v2 lives under the `wc-bookings/v2` namespa
 	</div>
 </div>
 
-It adds booking writes with availability checks, quotes, persons, RFC 3339 dates, product availability, store and team member schedules, and Google Calendar settings. The [v1 API](index.html) is unchanged and stays available alongside it.
+It adds booking writes with availability checks, quotes, persons and RFC 3339 dates. The [v1 API](index.html) is unchanged and stays available alongside it.
 
 ## Requirements ##
 
@@ -32,10 +32,6 @@ Each route checks the capabilities of the authenticated user. The required capab
 |-------|--------|
 | `/bookings` | WooCommerce booking capabilities, the same checks as v1 bookings. |
 | `/quotes` | `manage_woocommerce` and permission to create bookings. |
-| `/products/<id>/availability` | Public for published, non-password-protected booking products. Users who can edit the product can also read it in other statuses. |
-| `/weekly-schedule`, `/date-overrides` | `manage_woocommerce`. |
-| `/resources/team-members` | WooCommerce team member capabilities. Readers without edit access to a team member receive only its public profile fields. |
-| `/google-calendar/*` | `manage_options`. |
 
 ## Request/Response format ##
 
@@ -132,4 +128,4 @@ Collections are paginated like the WooCommerce REST API. Use `page` (default `1`
 
 ## Batch requests ##
 
-Bookings and team members support batch requests at `POST /<resource>/batch` with up to 100 items in total across `create`, `update` and `delete`. Each item gets its own result. An item that fails returns `{ "id": ..., "error": { "code", "message", "data" } }` in place of the object, and the other items still run. Batch deletes are permanent: they skip the trash.
+Bookings support batch requests at `POST /bookings/batch` with up to 100 items in total across `create`, `update` and `delete`. Each item gets its own result. An item that fails returns `{ "id": ..., "error": { "code", "message", "data" } }` in place of the object, and the other items still run. Batch deletes are permanent: they skip the trash.

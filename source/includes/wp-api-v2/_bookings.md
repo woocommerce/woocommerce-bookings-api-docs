@@ -32,7 +32,7 @@ Access follows WooCommerce's booking post type capabilities, as in v1: reads nee
 | `product_id` | integer | view, edit, embed | ID of the bookable product. |
 | `product_name` | string | view, edit | Title of the bookable product. <i class="label label-info">read-only</i> |
 | `product_image` | string, null | view, edit | Featured image URL of the product, or `null` when it has none. <i class="label label-info">read-only</i> |
-| `resource_id` | integer | view, edit | ID of the booked resource or team member, or `0` when there is none. |
+| `resource_id` | integer | view, edit | ID of the booked resource, or `0` when there is none. |
 | `resource_name` | string | view, edit | Title of the booked resource, or an empty string when there is none. <i class="label label-info">read-only</i> |
 | `date_created` | string (date-time) | view, edit | When the booking was created, with the store offset. <i class="label label-info">read-only</i> |
 | `date_modified` | string (date-time) | view, edit | When the booking was last modified, with the store offset. <i class="label label-info">read-only</i> |
@@ -138,7 +138,7 @@ Each booking includes HAL `_links`:
 | `collection` | `/wc-bookings/v2/bookings`. |
 | `wc-bookings:product` | `/wc/v3/products/<product_id>`, when the booking has a product. |
 | `wc-bookings:order` | `/wc/v3/orders/<order_id>`, when the booking has an order. |
-| `wc-bookings:resource` | `/wc-bookings/v2/resources/team-members/<id>` for a team member, otherwise `/wc-bookings/v1/resources/<id>`, when the booking has a resource. |
+| `wc-bookings:resource` | `/wc-bookings/v1/resources/<id>`, when the booking has a resource. |
 
 The product, order and resource links are not embeddable, so `_embed` does not expand them.
 

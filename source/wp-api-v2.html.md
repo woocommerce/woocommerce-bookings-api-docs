@@ -15,11 +15,6 @@ includes:
   - wp-api-v2/introduction
   - wp-api-v2/bookings
   - wp-api-v2/quotes
-  - wp-api-v2/product-availability
-  - wp-api-v2/weekly-schedule
-  - wp-api-v2/date-overrides
-  - wp-api-v2/team-members
-  - wp-api-v2/google-calendar
 
 search: false
 ---
