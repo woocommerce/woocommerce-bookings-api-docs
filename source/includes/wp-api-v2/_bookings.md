@@ -378,6 +378,8 @@ The response is an array of bookings, as in [Retrieve a booking](#retrieve-a-boo
 | `user_exclude` | array | Exclude bookings of these WordPress user IDs. |
 | `resource` | array | Limit to bookings of these resource IDs. |
 | `resource_exclude` | array | Exclude bookings of these resource IDs. |
+| `order_id` | array | Limit to bookings of these order IDs. A legacy booking whose order item belongs to another order is not returned for that item's order; filter by `order_item_id` to find it. |
+| `order_item_id` | array | Limit to bookings of these order line item IDs. |
 | `start_date` | string | Limit to bookings that start at this minute. RFC 3339 date-time; without an offset, store time is assumed. |
 | `start_date_before` | string | Limit to bookings that start before this date-time. |
 | `start_date_after` | string | Limit to bookings that start after this date-time. |
