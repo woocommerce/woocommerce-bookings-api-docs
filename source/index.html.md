@@ -13,7 +13,7 @@ toc_footers:
 includes:
   - wp-api-v1/introduction
   - wp-api-v1/authentication
-  - wp-api-v1/index
+  - wp-api-v1/operations
   - wp-api-v1/bookings
   - wp-api-v1/resources
   - wp-api-v1/products
