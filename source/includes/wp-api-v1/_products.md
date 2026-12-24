@@ -37,12 +37,12 @@ A bookable product has the WooCommerce [product properties](https://woocommerce.
 | `has_resources`              | boolean | Enable resources for the product. |
 | `has_restricted_days`        | boolean | Limit the days of the week a booking can start on to `restricted_days`. Returned as `"1"` or an empty string. |
 | `has_shared_resource_qty`    | boolean | Share `qty` between all resources of the product. |
-| `max_date`                   | object  | `max_date_value` and `max_date_unit`, as `value` and `unit`. <i class="label label-info">read-only</i> |
+| `max_date`                   | object  | `max_date_value` and `max_date_unit`, as `value` and `unit`. Left out of the response to a write and of `context=edit`. <i class="label label-info">read-only</i> |
 | `max_date_value`             | integer | How far into the future a booking can start, in `max_date_unit`. |
 | `max_date_unit`              | string  | Options: `month`, `week`, `day`, `hour` and `minute`. |
 | `max_duration`               | integer | Maximum number of blocks per booking. |
 | `max_persons`                | integer | Maximum number of persons per booking. |
-| `min_date`                   | object  | `min_date_value` and `min_date_unit`, as `value` and `unit`. <i class="label label-info">read-only</i> |
+| `min_date`                   | object  | `min_date_value` and `min_date_unit`, as `value` and `unit`. Left out of the response to a write and of `context=edit`. <i class="label label-info">read-only</i> |
 | `min_date_value`             | integer | How far into the future a booking must start at least, in `min_date_unit`. |
 | `min_date_unit`              | string  | Options: `month`, `week`, `day`, `hour` and `minute`. |
 | `min_duration`               | integer | Minimum number of blocks per booking. |
@@ -56,7 +56,7 @@ A bookable product has the WooCommerce [product properties](https://woocommerce.
 | `resource_block_costs`       | object  | The block cost per resource attached to product, linked by ID. <i class="label label-info">read-only</i> |
 | `resource_ids`               | array   | The IDs of the resources attached to product. To change them, write `booking_resources`. <i class="label label-info">read-only</i> |
 | `resources_assignment`       | string  | How resources are chosen, either `automatic` or `customer`. <i class="label label-info">read-only</i> |
-| `restricted_days`            | array   | The days of the week a booking can start on, as numbers from `0` (Sunday) to `6`. Applies when `has_restricted_days` is true. Days saved in the admin are returned as an object of strings. |
+| `restricted_days`            | array   | The days of the week a booking can start on, as numbers from `0` (Sunday) to `6`. Applies when `has_restricted_days` is true. Days saved in the admin are returned as an object of strings. The value is an empty string when no days are saved. |
 | `can_be_cancelled`           | boolean | Allow customer cancellation of bookings. |
 | `show_daily_capacity`        | boolean | Show how many spots remain on dates for day-based bookings. |
 | `user_can_cancel`            | boolean | The stored value behind `can_be_cancelled`. <i class="label label-info">read-only</i> |
@@ -66,7 +66,7 @@ Bookings also adds the fields below to every product in the WooCommerce REST API
 | Attribute               | Type    | Description |
 |-------------------------|---------|-------------|
 | `booking_location`      | string  | Booking location. |
-| `booking_location_type` | string  | Booking location type. Options: `in-person` and `online`. |
+| `booking_location_type` | string  | Booking location type. Options: `in-person` and `online`. An empty string until it is set. |
 | `booking_duration`      | integer | The same value as `duration`. |
 | `booking_duration_unit` | string  | The same value as `duration_unit`. |
 | `booking_buffer`        | integer | The same value as `buffer_period`. |
@@ -207,18 +207,10 @@ curl -X PUT https://example.com/wp-json/wc-bookings/v1/products/655 \
     "has_resources": true,
     "has_restricted_days": "1",
     "has_shared_resource_qty": false,
-    "max_date": {
-        "value": 6,
-        "unit": "month"
-    },
     "max_date_value": 6,
     "max_date_unit": "month",
     "max_duration": 1,
     "max_persons": 2,
-    "min_date": {
-        "value": 0,
-        "unit": "month"
-    },
     "min_date_value": 0,
     "min_date_unit": "month",
     "min_duration": 1,
@@ -324,7 +316,7 @@ This API returns the IDs of the products WooCommerce relates to a bookable produ
 This API returns the products WooCommerce suggests for a set of categories and tags. WooCommerce supplies it unchanged, with two effects:
 
 * A product is returned only to a user with the `read_private_products` capability, so a request without authentication gets an empty list.
-* Suggestions can be of any product type. Send `type=booking` to keep to bookable products.
+* A suggestion that is not a bookable product makes the whole request return `400`. Send `type=booking` to keep to bookable products.
 
 ### HTTP request ###
 
