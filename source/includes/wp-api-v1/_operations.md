@@ -32,7 +32,7 @@ Every path below follows `/wp-json/wc-bookings/v1`. A `GET` on that path returns
 | [Delete a product category](#delete-a-product-category) | `DELETE /products/categories/<id>` | `delete_product_terms` |
 | [Batch update product categories](#batch-update-product-categories) | `POST /products/categories/batch` | `edit_product_terms` |
 | [List all booking product slots](#list-all-booking-product-slots) | `GET /products/slots` | Public |
-| [List slots in batches](#list-slots-in-batches) | `GET /products/slots/batch` | Public |
+| [List slots in batches](#list-slots-in-batches) | `GET /products/slots/batch` | Public. Needs a WooCommerce Bookings version later than 3.20.1 |
 | [Check the slots cache](#check-the-slots-cache) | `GET /products/slots/cache` | `manage_woocommerce`, and may edit the product |
 | [Retrieve the store time zone](#retrieve-the-store-time-zone) | `GET /products/slots/timezone` | Public |
 

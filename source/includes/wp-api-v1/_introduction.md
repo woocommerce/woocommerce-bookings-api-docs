@@ -78,7 +78,7 @@ The total number of resources and pages are always included in the `X-WP-Total` 
 
 Bookings, resources, products and product categories each have a `batch` operation. Its body holds up to three lists: `create` (objects to create), `update` (objects with an `id`) and `delete` (IDs). The lists may hold 100 items in total.
 
-The response has the same three keys. Each entry is the resulting object, or an `error` object with `code`, `message` and `data` for an item that failed. Batch deletes are permanent, as with `force=true`.
+The response has a key for each list sent. Each entry is the resulting object or, for an item that failed, its `id` and an `error` object with `code`, `message` and `data`. Batch deletes are permanent, as with `force=true`.
 
 > Example of a batch request:
 
