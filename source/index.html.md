@@ -5,10 +5,11 @@ language_tabs:
   - curl: cURL
 
 toc_footers:
+  - <a href="wp-api-v2.html">WP REST API v2</a>
   - <a href="https://github.com/woocommerce/woocommerce-bookings-api-docs">Contributing to WC Bookings REST API Docs</a>
-  - <a href="https://docs.woocommerce.com/documentation/plugins/woocommerce/woocommerce-extensions/woocommerce-bookings/">WooCommerce Bookings Documentation</a>
+  - <a href="https://woocommerce.com/document/bookings/">WooCommerce Bookings Documentation</a>
   - <a href="https://woocommerce.com/products/woocommerce-bookings">WooCommerce Bookings extension</a>
-  - <a href="https://github.com/tripit/slate">Documentation Powered by Slate</a>
+  - <a href="https://github.com/slatedocs/slate">Documentation Powered by Slate</a>
 
 includes:
   - wp-api-v1/introduction
