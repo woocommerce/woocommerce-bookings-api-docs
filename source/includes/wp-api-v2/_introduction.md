@@ -61,7 +61,7 @@ Errors return an HTTP status code and a JSON body with `code`, `message` and `da
 |--------|------|---------|
 | `400 Bad Request` | `rest_invalid_param`, `rest_invalid_date` | A parameter failed validation. |
 | `400 Bad Request` | `woocommerce_bookings_rest_invalid_booking` | The booking request is invalid: missing or malformed `start`/`end`, end before start, a start in the past, a start day or time the product does not allow, or a range that does not match the product's duration rules. |
-| `400 Bad Request` | `woocommerce_bookings_rest_invalid_product_id`, `woocommerce_bookings_rest_invalid_resource_id`, `woocommerce_bookings_rest_invalid_order_id`, `woocommerce_bookings_rest_invalid_order_item_id`, `woocommerce_bookings_rest_invalid_status` | A referenced object or value is invalid for this booking. |
+| `400 Bad Request` | `woocommerce_bookings_rest_invalid_product_id`, `woocommerce_bookings_rest_invalid_resource_id`, `woocommerce_bookings_rest_invalid_customer_id`, `woocommerce_bookings_rest_invalid_order_id`, `woocommerce_bookings_rest_invalid_order_item_id`, `woocommerce_bookings_rest_invalid_status` | A referenced object or value is invalid for this booking. |
 | `400 Bad Request` | `woocommerce_bookings_rest_persons_*` | The `persons` value is invalid. See [Persons](#persons). |
 | `400 Bad Request` | `woocommerce_rest_wc_booking_exists` | A create request included an `id`. |
 | `400 Bad Request` | `woocommerce_rest_wc_booking_invalid_id` | An update targets a booking that does not exist. |

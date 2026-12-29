@@ -54,7 +54,7 @@ Access follows WooCommerce's booking post type capabilities, as in v1: reads nee
 
 * `product_name` and `resource_name` are the raw post titles, without "Private:" or "Protected:" prefixes. They are empty strings when there is no product or resource.
 * `product_image` is the product's featured image in the `woocommerce_thumbnail` size, or `null`.
-* `customer_name` matches the admin bookings list. With an order, it is the billing first and last name, followed by ` (Guest)` for a guest order, so a guest order without a billing name gives ` (Guest)` with a leading space. Without an order, or when the booking was reassigned to another user, it is that user's full name, else their display name. It is an empty string when no name is found.
+* `customer_name` matches the admin bookings list. With an order, it is the billing first and last name, followed by ` (Guest)` for a guest order, or `(Guest)` alone for a guest order without a billing name. Without an order, or when the booking was reassigned to another user, it is that user's full name, else their display name. It is an empty string when no name is found.
 
 ### Persons ###
 
@@ -160,7 +160,7 @@ This API creates a booking. The request is checked like a storefront booking: th
 * Without `cost`, the booking is priced by the product's cost rules, the same value [Quotes](#quotes) returns. With `cost`, that value is stored as given, and capacity is still checked.
 * Without `order_id` and `order_item_id`, a new order with a line item for the booking is created, using the customer's addresses when `customer_id` matches a customer. Sending `order_id` and `order_item_id` links the booking to an existing order line instead. Sending only `order_id` adds a new line item for the booking to that order.
 * `status` defaults to `unpaid`. `trash` cannot be written.
-* `start` must not be in the past. For day and month products, today is allowed.
+* `start` must not be in the past. For day and month products, today is allowed, unless a day product's same-day cutoff time has passed (`409 woocommerce_bookings_rest_unavailable`).
 * The response is `201 Created` with the booking.
 
 > Example of creating a booking:
@@ -391,7 +391,7 @@ The response is an array of bookings, as in [Retrieve a booking](#retrieve-a-boo
 
 Send several values of an array parameter as repeated brackets, for example `product[]=655&product[]=660`.
 
-`start_date`, `start_date_before` and `start_date_after` return `400 rest_invalid_date` for a date-time the store clock cannot place, such as `2027-02-30T10:00:00` or a skipped DST time without an offset.
+The date filters (`start_date`, `start_date_before`, `start_date_after`, `after`, `before`, `modified_after` and `modified_before`) return `400 rest_invalid_date` for a date-time the store clock cannot place, such as `2027-02-30T10:00:00` or a skipped DST time without an offset.
 
 ## Update a booking ##
 
@@ -408,6 +408,7 @@ This API updates a booking. Send only the fields you want to change.
 
 * **Cost is kept.** An update keeps the stored `cost` unless you send `cost`, even when the booking moves or its persons change. The order line is the price, so change the order separately if needed.
 * **Moving checks availability.** Changing `start`, `end`, `product_id`, `resource_id` or `persons` checks the new range and capacity, leaving the booking itself out. A change that is not available returns `409 woocommerce_bookings_rest_unavailable`. Fewer persons in the same slot are always accepted.
+* **Reactivating checks availability.** Changing `status` from one that does not hold a place, such as `cancelled`, to one that does, such as `confirmed`, checks the booking's range and capacity again and can return `409 woocommerce_bookings_rest_unavailable`.
 * **Start rules apply only when the start moves.** An update that keeps its product and start is not rejected because the start is now in the past or inside the product's lead time. Changing `start` or `product_id` applies the same rules as a create.
 * **`all_day` is derived.** It is set from the product's duration unit whenever the range or product changes: minute and hour products book times, day and month products book whole days.
 * A resource or persons value sent back unchanged is kept, even if the product no longer lists that resource or person type.

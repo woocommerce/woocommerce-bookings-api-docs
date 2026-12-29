@@ -1,6 +1,6 @@
 # Quotes #
 
-The quotes API prices a booking without saving anything. It takes the same input as [Create a booking](#create-a-booking) and runs the same validation, availability check and cost calculation, so a quote returns the same cost and the same errors as a create with the same input. A quote does not wait for other saves, so it never returns `503 woocommerce_bookings_rest_busy`. Nothing is reserved: a later create can still fail if the time is booked in between.
+The quotes API prices a booking without saving anything. It takes the same input as [Create a booking](#create-a-booking) and runs the same validation, availability check and cost calculation, so a quote returns the same cost and the same errors as a create with the same input, except that it does not check `customer_id`. A quote does not wait for other saves, so it never returns `503 woocommerce_bookings_rest_busy`. Nothing is reserved: a later create can still fail if the time is booked in between.
 
 Requires `manage_woocommerce` and permission to create bookings.
 
@@ -24,7 +24,7 @@ Requires `manage_woocommerce` and permission to create bookings.
 | `end` | string | Booking end, as an RFC 3339 date-time. Same rules as booking `end`. <i class="label label-info">required</i> |
 | `resource_id` | integer | Resource ID. Required for products whose customers choose a resource; not accepted with automatic assignment. |
 | `persons` | object | Persons, in the booking [persons](#persons) envelope. In a query string, send it as nested parameters, for example `persons[types][0][id]=41&persons[types][0][count]=2`, or `persons[total]=2`. |
-| `customer_id` | integer | WooCommerce Analytics customer ID. Accepted for parity with booking create; does not affect the quote. |
+| `customer_id` | integer | WooCommerce Analytics customer ID. Accepted for parity with booking create; does not affect the quote. An unknown ID is not rejected here, but a create returns `400 woocommerce_bookings_rest_invalid_customer_id`. |
 
 Missing or invalid parameters return the same errors as a booking create, for example `400 woocommerce_bookings_rest_invalid_booking` when `start` or `end` is missing, and `409 woocommerce_bookings_rest_unavailable` when the time is not available. With automatic resource assignment, the quote picks the first resource with availability, as a create would.
 
